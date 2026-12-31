@@ -5,7 +5,9 @@ import pandas as pd
 import sys
 import mysql.connector
 import os
+import datetime
 from dotenv import load_dotenv
+from report_dates import format_report_date
 load_dotenv()
 #id del pedido en cuestion
 # id=str(sys.argv[1])
@@ -211,8 +213,6 @@ worksheet.merge_range('G3:N3', 'Soluciones en logistica interior', negro_s)
 worksheet.merge_range('G4:N4', 'CONSECUTIVO DE PEDIDOS INTERNOS' ,negro_b)
 worksheet.merge_range('G5:N5', 'Control de Cobros por P.I.', rojo_b)
 worksheet.write('O4', "AÑO", negro_b)
-import datetime
-
 currentDateTime = datetime.datetime.now()
 date = currentDateTime.date()
 worksheet.write('P4', date.strftime("%Y"), negro_b)
@@ -258,8 +258,7 @@ for col in ["category","description","customer_suburb","status"]:
      orders[col]=orders[col].str.upper()
 orders["category"]=orders["category"].fillna('PRODUCTOS')
 #Llenar la tabla
-orders['reg_date']=pd.to_datetime(orders['reg_date'], format='%Y-%m-%d')
-orders['reg_date']=orders['reg_date'].dt.strftime('%d-%m-%Y')
+orders['reg_date']=orders['reg_date'].map(format_report_date)
 orders.loc[orders['status'] == 'CANCELADO','total']= 0
 orders=orders.sort_values(by=['invoice'], ascending=True)
 for i in range(0,len(orders)):

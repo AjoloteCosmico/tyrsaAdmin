@@ -5,7 +5,9 @@ import pandas as pd
 import sys
 import mysql.connector
 import os
+import datetime
 from dotenv import load_dotenv
+from report_dates import format_report_date
 load_dotenv()
 #id del pedido en cuestion
 id=str(sys.argv[1])
@@ -39,8 +41,7 @@ facturas=pd.read_sql("""Select factures.* ,
     left join users as revisores on cobros.reviso=revisores.id)
     left join users as autorizadores on cobros.autorizo=autorizadores.id
      """,cnx)
-facturas['date']=pd.to_datetime(facturas['date'], format='%Y-%m-%d')
-facturas['date']=facturas['date'].dt.strftime('%d-%m-%Y')
+facturas['date']=facturas['date'].map(format_report_date)
 writer = pd.ExcelWriter('storage/report/consecutivo_factura1.xlsx', engine='xlsxwriter')
 workbook = writer.book
 
@@ -242,7 +243,6 @@ worksheet.merge_range('G5:K5', 'Control de Cobros por P.I.', rojo_b)
 worksheet.merge_range('L2:M3', """FECHA DEL REPORTE             
 DD/MM/AAAA""", negro_b)
 
-import datetime
 currentDateTime = datetime.datetime.now()
 date = currentDateTime.date()
 year = date.strftime("%Y")

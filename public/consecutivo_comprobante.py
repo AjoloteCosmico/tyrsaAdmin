@@ -6,6 +6,7 @@ import sys
 import mysql.connector
 import os
 from dotenv import load_dotenv
+from report_dates import format_report_date
 import datetime
 from dateutil.relativedelta import relativedelta
 import numpy as np
@@ -77,8 +78,7 @@ else:
 facturas=pd.read_sql('select * from cobro_factures inner join factures on cobro_factures.facture_id=factures.id',cnx)
 
 cobros['date'][0:1].to_excel(writer, sheet_name='Sheet1', startrow=7,startcol=2, header=False, index=False)
-cobros['date']=pd.to_datetime(cobros['date'] , format='%Y-%m-%d')
-cobros['date']=cobros['date'].dt.strftime('%d-%m-%Y')
+cobros['date']=cobros['date'].map(format_report_date)
 workbook = writer.book
 ##FORMATOS PARA EL TITULO------------------------------------------------------------------------------
 rojo_l = workbook.add_format({
@@ -275,7 +275,6 @@ worksheet.merge_range('G5:K5', 'Control de Cobros por P.I.', rojo_b)
 worksheet.merge_range('L2:M3', """FECHA DEL REPORTE             
 DD/MM/AAAA""", negro_b)
 
-import datetime
 currentDateTime = datetime.datetime.now()
 date = currentDateTime.date()
 year = date.strftime("%Y")
